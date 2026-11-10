@@ -6,7 +6,7 @@ service cloud.firestore {
     }
 
     function hasRole(role) {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles[role] == true;
     }
 
     // User profile documents: users can read/write their own profile.

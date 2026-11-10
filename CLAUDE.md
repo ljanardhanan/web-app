@@ -44,9 +44,12 @@ src/app/               Unused Next.js scaffold (see note above)
 
 ## Data model (Firestore)
 
-- `users/{uid}` — `{ role: "driver" | "parent", createdAt, updatedAt }`. Role is
-  auto-assigned client-side the first time a signed-in user opens driver.html or
-  parent.html (`ensureUserRole`), it's not an admin-managed field.
+- `users/{uid}` — `{ roles: { driver?: true, parent?: true }, createdAt,
+  updatedAt }`. Roles are additive and auto-assigned client-side the first time
+  a signed-in user opens driver.html or parent.html (`ensureUserRole`) — opening
+  both as the same account grants both roles rather than one overwriting the
+  other. (Older docs may still have a legacy `role: string` field from before
+  this was a map; it's unused and safe to ignore/delete.)
 - `stops/{stopId}` — `{ institutionId, routeId, sequence, name, latitude,
   longitude }`. Must be seeded manually (there is no UI to create stops yet).
 - `routes/{routeId}` — route metadata (driver/route-writable, not yet read from
@@ -61,8 +64,10 @@ src/app/               Unused Next.js scaffold (see note above)
 
 Security model (`firestore.rules`): every collection requires `isSignedIn()`;
 writes to `stops`, `routes`, `trips`, `currentTrip`, `busLocation` require
-`hasRole('driver')` (looked up from `users/{uid}.role`); everything else is denied
-by the fallback rule.
+`hasRole('driver')` (checks `users/{uid}.roles.driver == true`); everything
+else is denied by the fallback rule. Because roles are additive, one Google
+account can safely hold both `driver` and `parent` roles and use both pages
+(e.g. testing solo) without the second role write knocking out the first.
 
 ## Driver flow (`public/driver.js`)
 

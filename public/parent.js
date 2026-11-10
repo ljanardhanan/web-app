@@ -72,16 +72,16 @@ async function ensureUserRole(uid, role) {
   const userSnap = await getDoc(userDocRef);
   if (!userSnap.exists()) {
     await setDoc(userDocRef, {
-      role,
+      roles: { [role]: true },
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     });
     return;
   }
   const data = userSnap.data();
-  if (data.role !== role) {
+  if (!data.roles?.[role]) {
     await setDoc(userDocRef, {
-      role,
+      roles: { [role]: true },
       updatedAt: Timestamp.now(),
     }, { merge: true });
   }
